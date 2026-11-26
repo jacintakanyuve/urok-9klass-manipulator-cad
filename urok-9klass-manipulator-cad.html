@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Труд (технология) 9 класс: Моделирование узлов манипулятора робота в САПР</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #dbeafe;
+      --accent: #0f766e;
+      --accent-light: #ccfbf1;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 56px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .date-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .timer-box {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: none;
+    }
+
+    .nav-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      min-height: 44px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .nav-pill.done {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-light);
+    }
+
+    .nav-pill.active.done {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(203, 213, 225, 0.75);
+    }
+
+    .module {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .module.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.28rem;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+    }
+
+    h3 {
+      font-size: 1.06rem;
+      margin: 16px 0 8px;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      margin: 8px 0 14px 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: "Courier New", Courier, monospace;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .time-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .callout {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warning);
+      background: var(--warning-light);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-light);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    .interactive-zone {
+      background: #f8fafc;
+      border: 2px dashed #93c5fd;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 18px;
+    }
+
+    .interactive-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      min-height: 44px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 0.88rem;
+      border-radius: 9px;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin: 8px 0 12px;
+    }
+
+    /* Ментальная карта САПР */
+    .mindmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .mm-node {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .mm-node:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .mm-node.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 3px 12px rgba(29, 78, 216, 0.14);
+    }
+
+    .mm-node-title {
+      font-weight: 800;
+      font-size: 0.93rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .mm-node-sub {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    /* Карточки выбора */
+    .sort-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .sort-item-text {
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .sort-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .choice-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      min-height: 44px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .choice-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .choice-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .choice-btn.correct {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .choice-btn.wrong {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    /* SVG сцены */
+    .svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .svg-click {
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .svg-click:hover {
+      opacity: 0.84;
+    }
+
+    /* Таблица сопряжений */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table.cad-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 0.9rem;
+      min-width: 520px;
+    }
+
+    table.cad-table th, table.cad-table td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.cad-table th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Симулятор манипулятора (Модуль 3) */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      align-items: start;
+      margin-top: 10px;
+    }
+
+    .slider-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 30px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .telemetry-panel {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: "Courier New", Courier, monospace;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      line-height: 1.65;
+      margin-top: 10px;
+    }
+
+    .telemetry-panel strong {
+      color: #38bdf8;
+    }
+
+    /* Конструктор последовательности */
+    .order-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .order-chip {
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      color: var(--primary-dark);
+      padding: 9px 14px;
+      min-height: 44px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .order-chip:hover {
+      background: var(--primary-light);
+    }
+
+    .order-slot {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .order-slot.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      color: var(--text);
+      background: #fff;
+    }
+
+    /* Тест */
+    .quiz-q {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      min-height: 44px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.93rem;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+    }
+
+    .quiz-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--success);
+      background: var(--success-light);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #991b1b;
+    }
+
+    .quiz-explain {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      background: var(--warning-light);
+      border-left: 3px solid var(--warning);
+      color: #78350f;
+    }
+
+    /* Карточка результата */
+    .cert-box {
+      border: 3px solid var(--primary);
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    .cert-date-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin: 6px 0 4px;
+    }
+
+    .cert-grade {
+      display: inline-block;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--success);
+      background: var(--success-light);
+      padding: 8px 24px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 16px; }
+      h1 { font-size: 1.32rem; }
+      h2 { font-size: 1.16rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <span class="badge">Труд (технология) • 9 класс</span>
+        <span class="date-pill">Дата: 26.11.2026</span>
+        <span class="timer-box" id="timerDisplay">Время: 00:00 / 45:00</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <nav class="nav-pills" id="navPills">
+        <button class="nav-pill active" onclick="goToStep(0)">Старт</button>
+        <button class="nav-pill" onclick="goToStep(1)">1. Узлы манипулятора</button>
+        <button class="nav-pill" onclick="goToStep(2)">2. САПР и сопряжения</button>
+        <button class="nav-pill" onclick="goToStep(3)">3. Симулятор и этапы</button>
+        <button class="nav-pill" onclick="goToStep(4)">4. Итоговый контроль</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ШАГ 0: ВВЕДЕНИЕ -->
+    <section class="module active" id="step-0">
+      <div class="card">
+        <span class="time-tag">Самостоятельный урок • 45 минут • 26 ноября 2026 г.</span>
+        <h1>Моделирование технологических узлов манипулятора робота в программе компьютерного трёхмерного проектирования</h1>
+        <p>Прежде чем напечатать на 3D-принтере или выточить на станке с ЧПУ детали промышленного или учебного робота-манипулятора, инженеры проектируют его <strong>цифровой двойник</strong> в системе автоматизированного проектирования (<strong>САПР</strong> — КОМПАС-3D, SolidWorks, FreeCAD). Это позволяет заранее проверить подвижность шарниров, прочность звеньев и отсутствие столкновений деталей.</p>
+        <p>На этом уроке ты изучишь конструкцию технологических узлов манипулятора, освоишь логику создания 3D-деталей и сборочных сопряжений, а также проверишь кинематику робота в интерактивном симуляторе.</p>
+
+        <div class="callout">
+          <strong>План работы на урок (45 минут):</strong><br />
+          1. Исследовать 5 технологических узлов манипулятора на интерактивной SVG-схеме и пройти проверку понятий.<br />
+          2. Изучить этапы 3D-моделирования (эскиз, операции, сборочные сопряжения) по ментальной карте.<br />
+          3. Выполнить захват детали в кинематическом симуляторе, выстроить 5 этапов проектирования и пройти тест (8 вопросов).
+        </div>
+
+        <label for="studentNameInput"><strong>Введи фамилию, имя и класс перед началом:</strong></label>
+        <input type="text" id="studentNameInput" class="input-field" placeholder="Например: Громов Алексей, 9-А" />
+
+        <div class="nav-footer">
+          <span></span>
+          <button class="btn" onclick="startLesson()">Начать урок →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 1: ТЕХНОЛОГИЧЕСКИЕ УЗЛЫ И КИНЕМАТИКА МАНИПУЛЯТОРА -->
+    <section class="module" id="step-1">
+      <div class="card">
+        <span class="time-tag">Модуль 1 • Рекомендуемое время: 11 минут</span>
+        <h2>1. Технологические узлы и кинематика робота-манипулятора</h2>
+        <p><strong>Манипулятор робота</strong> — это управляемый пространственный механизм, состоящий из последовательно соединённых твёрдых <strong>звеньев</strong>, образующих <em>кинематическую цепь</em>. Звенья соединяются между собой подвижными узлами — <strong>кинематическими парами (шарнирами)</strong>.</p>
+
+        <div class="grid-2">
+          <div class="info-box">
+            <strong>Вращательная пара (шарнир)</strong>
+            Позволяет одному звену поворачиваться вокруг оси относительно другого (как локоть или плечо человека). Приводится в движение сервоприводом или шаговым двигателем.
+          </div>
+          <div class="info-box">
+            <strong>Поступательная пара (линейный привод)</strong>
+            Обеспечивает прямолинейное перемещение звена вдоль направляющей (например, телескопическая стрела или винтовая подача).
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <strong>Число степеней свободы (DOF — Degrees of Freedom):</strong> это количество независимых движений, которые может совершать манипулятор. Чтобы свободно доставить рабочий орган в любую точку пространства (X, Y, Z) и повернуть его под нужным углом, промышленному манипулятору обычно требуется <strong>6 степеней свободы</strong> (3 для позиционирования руки + 3 для ориентации кисти).
+        </div>
+
+        <div class="interactive-zone">
+          <div class="interactive-title">Интерактивная схема: Технологические узлы манипулятора</div>
+          <p style="font-size: 0.92rem;">Нажимай на кнопки узлов (или прямо на элементы чертежа), чтобы изучить их назначение и особенности проектирования в 3D:</p>
+
+          <div class="svg-box">
+            <svg viewBox="0 0 560 250" style="max-width:560px;">
+              <!-- Рабочий стол -->
+              <rect x="25" y="218" width="510" height="14" rx="4" fill="#334155" />
+
+              <!-- 1. Основание и поворотная платформа -->
+              <g class="svg-click" onclick="showManNode('base')">
+                <rect x="82" y="182" width="116" height="36" rx="6" fill="#475569" stroke="#0f172a" stroke-width="2" />
+                <rect x="104" y="164" width="72" height="18" rx="4" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2" />
+                <text x="140" y="205" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">1. Основание</text>
+              </g>
+
+              <!-- 2. Плечо (нижнее звено) -->
+              <g class="svg-click" onclick="showManNode('shoulder')">
+                <line x1="140" y1="164" x2="215" y2="68" stroke="#2563eb" stroke-width="24" stroke-linecap="round" />
+                <line x1="140" y1="164" x2="215" y2="68" stroke="#dbeafe" stroke-width="10" stroke-linecap="round" />
+                <text x="108" y="102" font-size="11" font-weight="bold" fill="#1e3a8a">2. Плечо →</text>
+              </g>
+
+              <!-- 3. Локтевой шарнир и сервопривод -->
+              <g class="svg-click" onclick="showManNode('joint')">
+                <circle cx="140" cy="164" r="14" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" />
+                <circle cx="215" cy="68" r="16" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" />
+                <circle cx="215" cy="68" r="6" fill="#ffffff" />
+                <text x="215" y="42" font-size="11" font-weight="bold" text-anchor="middle" fill="#b45309">3. Шарнир + привод</text>
+              </g>
+
+              <!-- 4. Предплечье и кисть -->
+              <g class="svg-click" onclick="showManNode('forearm')">
+                <line x1="215" y1="68" x2="365" y2="96" stroke="#0f766e" stroke-width="18" stroke-linecap="round" />
+                <line x1="215" y1="68" x2="365" y2="96" stroke="#ccfbf1" stroke-width="7" stroke-linecap="round" />
+                <circle cx="365" cy="96" r="12" fill="#0f766e" stroke="#115e59" stroke-width="2" />
+                <text x="302" y="64" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f766e">4. Предплечье и кисть</text>
+              </g>
+
+              <!-- 5. Рабочий орган (схват) -->
+              <g class="svg-click" onclick="showManNode('gripper')">
+                <rect x="374" y="84" width="24" height="24" rx="4" fill="#475569" />
+                <polyline points="398,88 432,76 452,86" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="398,104 432,116 452,106" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Деталь в захвате -->
+                <rect x="444" y="88" width="24" height="18" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+                <text x="445" y="138" font-size="11" font-weight="bold" text-anchor="middle" fill="#b91c1c">5. Рабочий орган (схват)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="sort-buttons" style="justify-content: center; margin-bottom: 10px;" id="manNodeBtns">
+            <button class="choice-btn selected" onclick="showManNode('base', this)">1. Основание</button>
+            <button class="choice-btn" onclick="showManNode('shoulder', this)">2. Плечо</button>
+            <button class="choice-btn" onclick="showManNode('joint', this)">3. Шарнир и привод</button>
+            <button class="choice-btn" onclick="showManNode('forearm', this)">4. Предплечье и кисть</button>
+            <button class="choice-btn" onclick="showManNode('gripper', this)">5. Рабочий орган (схват)</button>
+          </div>
+
+          <div class="info-box" id="manNodeDesc"></div>
+
+          <hr style="margin: 18px 0; border: none; border-top: 1px solid var(--border);" />
+
+          <div class="interactive-title">Мини-проверка: Понятия конструкции манипулятора</div>
+          <div id="m1Container"></div>
+          <button class="btn btn-sm" onclick="checkM1()">Проверить ответы</button>
+          <div class="feedback" id="m1Feedback"></div>
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn btn-secondary" onclick="goToStep(0)">← Назад</button>
+          <button class="btn" onclick="goToStep(2)">Дальше: 3D-моделирование в САПР →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 2: 3D-МОДЕЛИРОВАНИЕ ДЕТАЛЕЙ И СБОРОК В САПР -->
+    <section class="module" id="step-2">
+      <div class="card">
+        <span class="time-tag">Модуль 2 • Рекомендуемое время: 12 минут</span>
+        <h2>2. Проектирование деталей и сборок манипулятора в 3D-САПР</h2>
+        <p>В инженерных программах трёхмерного проектирования (<strong>КОМПАС-3D, SolidWorks, FreeCAD</strong>) манипулятор строят по принципу <strong>«снизу вверх»</strong>: сначала моделируют отдельные детали (основание, рычаги, пальцы схвата, оси), а затем объединяют их в <strong>3D-сборку</strong> с помощью математических связей — <strong>сопряжений</strong>.</p>
+
+        <h3>Интерактивная ментальная карта: Ключевые инструменты 3D-САПР</h3>
+        <p style="font-size: 0.92rem;">Нажимай на узлы карты, чтобы разобрать назначение каждого инструмента при моделировании манипулятора:</p>
+
+        <div class="mindmap-grid" id="cadMindmap">
+          <button class="mm-node active" onclick="showCadNode('sketch', this)">
+            <div class="mm-node-title">1. Параметрический эскиз</div>
+            <div class="mm-node-sub">2D-контур и размеры</div>
+          </button>
+          <button class="mm-node" onclick="showCadNode('ops', this)">
+            <div class="mm-node-title">2. 3D-операции</div>
+            <div class="mm-node-sub">Выдавливание, вращение</div>
+          </button>
+          <button class="mm-node" onclick="showCadNode('mates', this)">
+            <div class="mm-node-title">3. Сопряжения сборки</div>
+            <div class="mm-node-sub">Соосность и совпадение</div>
+          </button>
+          <button class="mm-node" onclick="showCadNode('collision', this)">
+            <div class="mm-node-title">4. Проверка коллизий</div>
+            <div class="mm-node-sub">Зазоры и пересечения</div>
+          </button>
+        </div>
+
+        <div class="callout" id="cadNodeDetail"></div>
+
+        <h3>Основные сборочные сопряжения (ограничения) для узлов робота:</h3>
+        <div class="table-wrap">
+          <table class="cad-table">
+            <thead>
+              <tr>
+                <th>Сопряжение в САПР</th>
+                <th>Какие степени свободы ограничивает</th>
+                <th>Пример в манипуляторе</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Соосность (Concentric)</strong></td>
+                <td>Совмещает оси двух цилиндров или отверстий, оставляя вращение и скольжение вдоль оси</td>
+                <td>Установка вала сервопривода или оси шарнира в отверстие рычага плеча</td>
+              </tr>
+              <tr>
+                <td><strong>Совпадение (Coincident)</strong></td>
+                <td>Прижимает две плоские грани вплотную друг к другу (убирает смещение вдоль оси)</td>
+                <td>Фиксация торца звена к кронштейну, установка серводвигателя на площадку</td>
+              </tr>
+              <tr>
+                <td><strong>Расстояние / Зазор (Distance)</strong></td>
+                <td>Задаёт точный промежуток (например, 0,2–0,4 мм) между гранями деталей</td>
+                <td>Технологический зазор между подвижными деталями для свободного вращения после 3D-печати</td>
+              </tr>
+              <tr>
+                <td><strong>Угол / Ограничение угла</strong></td>
+                <td>Задаёт фиксированный наклон или допустимый диапазон поворота (например, 0°…180°)</td>
+                <td>Ограничение хода челюстей схвата или предельного угла наклона плеча</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="interactive-zone">
+          <div class="interactive-title">Тренажёр: Подбери инструмент или сопряжение САПР для 5 задач</div>
+          <p style="font-size: 0.92rem;">Выбери верный инструмент 3D-проектирования для каждого шага работы конструктора:</p>
+          <div id="m2Container"></div>
+          <button class="btn btn-sm" onclick="checkM2()">Проверить ответы</button>
+          <div class="feedback" id="m2Feedback"></div>
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn btn-secondary" onclick="goToStep(1)">← Назад</button>
+          <button class="btn" onclick="goToStep(3)">Дальше: Симулятор и этапы проектирования →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 3: СИМУЛЯТОР КИНЕМАТИКИ И ЭТАПЫ 3D-ПРОЕКТИРОВАНИЯ -->
+    <section class="module" id="step-3">
+      <div class="card">
+        <span class="time-tag">Модуль 3 • Рекомендуемое время: 14 минут</span>
+        <h2>3. Практикум: Проверка кинематики и технологический цикл САПР</h2>
+        <p>После того как в 3D-сборке настроены сопряжения шарниров, инженер проверяет <strong>рабочую зону</strong> манипулятора: достаёт ли схват до целевой детали и не сталкиваются ли звенья со столом.</p>
+
+        <div class="interactive-zone">
+          <div class="interactive-title">Практикум 3.1: Испытание 2-звенной кинематической модели манипулятора</div>
+          <p style="font-size: 0.92rem;"><strong>Инженерная миссия:</strong> Управляй углами вращательных шарниров (<strong>Плечо θ₁</strong> и <strong>Локоть θ₂</strong>), наведи центр схвата точно на <strong>золотую заготовку</strong> на стеллаже, а затем нажми кнопку <strong>«Сжать схват»</strong>, чтобы выполнить захват без столкновения со столом!</p>
+
+          <div class="sim-grid">
+            <div>
+              <div class="svg-box" style="margin-top: 0;" id="kinematicsSvg"></div>
+              <div class="telemetry-panel" id="kinTelemetry"></div>
+            </div>
+
+            <div>
+              <div class="slider-card">
+                <div class="slider-head">
+                  <span>Шарнир 1 (Плечо θ₁):</span>
+                  <span id="valA1" style="color:var(--primary);">110°</span>
+                </div>
+                <input type="range" id="sliderA1" min="25" max="145" step="5" value="110" oninput="updateKinematics()" />
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <span>Шарнир 2 (Локоть θ₂):</span>
+                  <span id="valA2" style="color:var(--accent);">-50°</span>
+                </div>
+                <input type="range" id="sliderA2" min="-135" max="20" step="5" value="-50" oninput="updateKinematics()" />
+              </div>
+
+              <div class="slider-card">
+                <div class="slider-head">
+                  <span>Рабочий орган (Схват):</span>
+                  <span id="valGrip">Разжат</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                  <button class="btn btn-sm btn-success" id="btnGrabToggle" onclick="toggleGripper()">Сжать схват</button>
+                  <button class="btn btn-sm btn-secondary" onclick="resetKinematics()">Исходное положение</button>
+                </div>
+              </div>
+
+              <div class="feedback" id="m3aFeedback"></div>
+            </div>
+          </div>
+
+          <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
+
+          <div class="interactive-title">Практикум 3.2: Собери 5 этапов проектирования узла манипулятора в САПР</div>
+          <p style="font-size: 0.92rem;">Нажимай на карточки этапов в правильном инженерном порядке от 1-го до 5-го:</p>
+
+          <div class="order-pool" id="orderPool"></div>
+          <div id="orderSlots">
+            <div class="order-slot" id="slot-0">Этап 1: ...</div>
+            <div class="order-slot" id="slot-1">Этап 2: ...</div>
+            <div class="order-slot" id="slot-2">Этап 3: ...</div>
+            <div class="order-slot" id="slot-3">Этап 4: ...</div>
+            <div class="order-slot" id="slot-4">Этап 5: ...</div>
+          </div>
+
+          <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-secondary" onclick="resetOrder()">Сбросить</button>
+            <button class="btn btn-sm" onclick="checkOrder()">Проверить последовательность</button>
+          </div>
+          <div class="feedback" id="m3bFeedback"></div>
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn btn-secondary" onclick="goToStep(2)">← Назад</button>
+          <button class="btn" onclick="goToStep(4)">Перейти к итоговому контролю →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 4: ИТОГОВЫЙ КОНТРОЛЬ -->
+    <section class="module" id="step-4">
+      <div class="card">
+        <span class="time-tag">Модуль 4 • Рекомендуемое время: 8 минут</span>
+        <h2>4. Итоговый контроль знаний</h2>
+        <p>Ответь на 8 вопросов по всем разделам урока. После проверки ты увидишь пояснения к ошибочным ответам и получишь именную карточку с оценкой.</p>
+
+        <div id="finalQuizContainer"></div>
+
+        <button class="btn btn-success" style="width: 100%; margin-top: 10px;" onclick="finishLesson()">Завершить урок и получить оценку</button>
+
+        <div id="certificateSection" style="display: none;">
+          <div class="cert-box">
+            <div style="font-size: 0.88rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 700;">
+              Карточка прохождения урока • Труд (технология) 9 класс
+            </div>
+            <div class="cert-date-badge">Дата урока: 26 ноября 2026 г. (26.11.2026)</div>
+            <h2 id="certStudentName" style="margin: 8px 0; color: var(--text);">Ученик 9 класса</h2>
+            <p style="margin-bottom: 4px;">Тема: «Моделирование технологических узлов манипулятора робота в программе 3D-проектирования»</p>
+            <div class="cert-grade" id="certGradeText">Оценка: 5 (Отлично)</div>
+            <p id="certStats" style="font-weight: 600;"></p>
+            <p id="certPracticeSummary" style="font-size: 0.9rem; color: var(--text-muted);"></p>
+            <p id="certCode" style="font-family: monospace; font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;"></p>
+            <div class="callout success" style="text-align: left; margin-top: 12px;">
+              Сделай скриншот этой карточки и отправь учителю для выставления оценки в журнал!
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button class="btn btn-secondary" onclick="goToStep(3)">← Вернуться к симулятору</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetAll()">Пройти заново</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // --- СОСТОЯНИЕ УРОКА ---
+    const state = {
+      currentStep: 0,
+      completedSteps: [false, false, false, false, false],
+      secondsElapsed: 0,
+      studentName: "",
+      gripperClosed: false,
+      m3aDone: false,
+      m3bDone: false
+    };
+
+    // --- ТАЙМЕР ---
+    setInterval(() => {
+      state.secondsElapsed++;
+      const m = String(Math.floor(state.secondsElapsed / 60)).padStart(2, "0");
+      const s = String(state.secondsElapsed % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `Время: ${m}:${s} / 45:00`;
+    }, 1000);
+
+    // --- НАВИГАЦИЯ ---
+    function goToStep(idx) {
+      document.querySelectorAll(".module").forEach((el, i) => el.classList.toggle("active", idx === i));
+      document.querySelectorAll(".nav-pill").forEach((pill, i) => {
+        pill.classList.toggle("active", idx === i);
+        pill.classList.toggle("done", state.completedSteps[i]);
+      });
+      state.currentStep = idx;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function markStepDone(idx) {
+      state.completedSteps[idx] = true;
+      const pills = document.querySelectorAll(".nav-pill");
+      if (pills[idx]) pills[idx].classList.add("done");
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const done = state.completedSteps.filter(Boolean).length;
+      const pct = Math.min(100, Math.round((done / 4) * 100));
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function startLesson() {
+      const val = document.getElementById("studentNameInput").value.trim();
+      state.studentName = val || "Ученик 9 класса";
+      markStepDone(0);
+      goToStep(1);
+    }
+
+    // --- УНИВЕРСАЛЬНЫЙ РЕНДЕР ТРЕНАЖЁРОВ ---
+    const sortStorage = { m1Container: {}, m2Container: {} };
+
+    function buildSortModule(containerId, items, options) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      items.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "sort-item";
+        div.innerHTML = `
+          <div class="sort-item-text"><strong>${idx + 1}.</strong> ${item.text}</div>
+          <div class="sort-buttons" id="${containerId}-btns-${idx}">
+            ${options.map(opt => `
+              <button class="choice-btn" onclick="selectSortOption('${containerId}', ${idx}, '${opt}', this)">${opt}</button>
+            `).join("")}
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function selectSortOption(containerId, idx, opt, btn) {
+      sortStorage[containerId][idx] = opt;
+      const group = document.getElementById(`${containerId}-btns-${idx}`);
+      group.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected", "correct", "wrong"));
+      btn.classList.add("selected");
+    }
+
+    function evaluateSortModule(containerId, items, feedbackId, onSuccess) {
+      let ok = 0;
+      items.forEach((item, idx) => {
+        const group = document.getElementById(`${containerId}-btns-${idx}`);
+        const chosen = sortStorage[containerId][idx];
+        group.querySelectorAll(".choice-btn").forEach(b => {
+          b.classList.remove("selected", "correct", "wrong");
+          if (b.textContent === chosen) {
+            if (chosen === item.answer) {
+              b.classList.add("correct");
+              ok++;
+            } else {
+              b.classList.add("wrong");
+            }
+          }
+        });
+      });
+      const fb = document.getElementById(feedbackId);
+      if (ok === items.length) {
+        fb.style.color = "var(--success)";
+        fb.textContent = `Отлично! Все ${ok} из ${items.length} ответов верны!`;
+        if (onSuccess) onSuccess();
+      } else {
+        fb.style.color = "var(--warning)";
+        fb.textContent = `Правильно: ${ok} из ${items.length}. Исправь выделенные красным пункты.`;
+      }
+    }
+
+    // --- МОДУЛЬ 1: УЗЛЫ МАНИПУЛЯТОРА ---
+    const manNodesInfo = {
+      base: "<strong>1. Основание и поворотная платформа:</strong> массивная опорная часть (станина), крепящаяся к столу или полу. В 3D-модели должна иметь широкую площадь опоры, крепёжные отверстия и посадочное место под подшипник вращения вокруг вертикальной оси.",
+      shoulder: "<strong>2. Плечо (главное силовое звено):</strong> испытывает наибольший изгибающий момент от веса всей руки и груза. В САПР проектируется с рёбрами жёсткости и облегчающими вырезами (ферменная конструкция), чтобы снизить нагрузку на двигатель.",
+      joint: "<strong>3. Шарнирный узел и привод:</strong> вращательная кинематическая пара (вал + втулка или подшипник + сервопривод). При 3D-моделировании критически важны соосность отверстий и технологический зазор (0,2–0,4 мм), чтобы детали не заклинило.",
+      forearm: "<strong>4. Предплечье и кисть:</strong> выносят рабочий орган к целевой точке и ориентируют его под нужным углом. Вдоль этих звеньев в 3D-модели часто предусматривают пазы или каналы для прокладки проводов к двигателю схвата.",
+      gripper: "<strong>5. Рабочий орган (схват / энд-эффектор):</strong> сменный узел на конце манипулятора (механический двухпальцевый захват, вакуумная присоска, магнит, сварочная горелка или экструдер). Подбирается строго под технологическую задачу."
+    };
+
+    function showManNode(key, btn) {
+      const btns = document.getElementById("manNodeBtns").querySelectorAll(".choice-btn");
+      btns.forEach(b => b.classList.remove("selected"));
+      if (btn) {
+        btn.classList.add("selected");
+      } else {
+        const idx = ["base", "shoulder", "joint", "forearm", "gripper"].indexOf(key);
+        if (idx >= 0 && btns[idx]) btns[idx].classList.add("selected");
+      }
+      document.getElementById("manNodeDesc").innerHTML = manNodesInfo[key];
+    }
+    showManNode("base");
+
+    const m1Data = [
+      { text: "Количество независимых движений, которые способны выполнить подвижные узлы манипулятора", answer: "Степени свободы (DOF)" },
+      { text: "Сменное устройство на конце руки робота (захват, присоска, сварочная головка)", answer: "Рабочий орган (схват)" },
+      { text: "Подвижное соединение двух звеньев, позволяющее им поворачиваться вокруг общей оси", answer: "Вращательная кинематическая пара" },
+      { text: "Массивная опора, обеспечивающая устойчивость всего манипулятора на рабочем столе", answer: "Основание (станина)" },
+      { text: "Пространство всех точек, до которых может дотянуться рабочий орган манипулятора", answer: "Рабочая зона" }
+    ];
+    buildSortModule("m1Container", m1Data, [
+      "Степени свободы (DOF)",
+      "Рабочий орган (схват)",
+      "Вращательная кинематическая пара",
+      "Основание (станина)",
+      "Рабочая зона"
+    ]);
+    function checkM1() {
+      evaluateSortModule("m1Container", m1Data, "m1Feedback", () => markStepDone(1));
+    }
+
+    // --- МОДУЛЬ 2: МЕНТАЛЬНАЯ КАРТА САПР ---
+    const cadNodesInfo = {
+      sketch: "<strong>1. Параметрический 2D-эскиз:</strong> основа любой твердотельной детали. Контур должен быть <em>замкнутым</em> и <em>полностью определённым</em> — со всеми размерами (межосевые расстояния, диаметры отверстий под валы) и геометрическими ограничениями (горизонтальность, касательность, симметрия).",
+      ops: "<strong>2. Твердотельные 3D-операции:</strong> превращают плоский эскиз в объёмную деталь. <em>Элемент выдавливания</em> формирует рычаги и кронштейны, <em>элемент вращения</em> — оси, валы и втулки, <em>вырез выдавливанием</em> — посадочные гнёзда и отверстия, а <em>скругления и фаски</em> снижают концентрацию напряжений в углах.",
+      mates: "<strong>3. Сборочные сопряжения (ограничения):</strong> задают взаимное положение деталей внутри сборки. Сочетание <em>Соосность + Совпадение</em> превращает две отдельные детали в действующий шарнир, который можно вращать мышью прямо на экране!",
+      collision: "<strong>4. Проверка пересечений (коллизий) и зазоров:</strong> перед экспортом деталей в <code>.STL</code> для 3D-печати конструктор проверяет сборку во всех крайних положениях, чтобы убедиться, что рычаги не врезаются друг в друга, а между трущимися деталями оставлен зазор 0,2–0,4 мм."
+    };
+
+    function showCadNode(key, btn) {
+      document.querySelectorAll("#cadMindmap .mm-node").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("cadNodeDetail").innerHTML = cadNodesInfo[key];
+    }
+    showCadNode("sketch");
+
+    const m2Data = [
+      { text: "Вытянуть плоский эскиз рычага плеча в объёмную деталь толщиной 12 мм", answer: "Операция выдавливания" },
+      { text: "Смоделировать цилиндрическую ось шарнира или ступенчатый вал привода", answer: "Операция вращения" },
+      { text: "Совместить ось цилиндрического вала с центром отверстия в кронштейне плеча", answer: "Сопряжение «Соосность»" },
+      { text: "Прижать плоскую опорную площадку серводвигателя вплотную к стенке основания", answer: "Сопряжение «Совпадение»" },
+      { text: "Убедиться, что при максимальном сгибании локтя корпус предплечья не врезается в плечо", answer: "Проверка на коллизии" }
+    ];
+    buildSortModule("m2Container", m2Data, [
+      "Операция выдавливания",
+      "Операция вращения",
+      "Сопряжение «Соосность»",
+      "Сопряжение «Совпадение»",
+      "Проверка на коллизии"
+    ]);
+    function checkM2() {
+      evaluateSortModule("m2Container", m2Data, "m2Feedback", () => markStepDone(2));
+    }
+
+    // --- МОДУЛЬ 3.1: ЖИВОЙ КИНЕМАТИЧЕСКИЙ СИМУЛЯТОР (SVG) ---
+    const BASE_X = 110;
+    const BASE_Y = 205;
+    const L1 = 90;
+    const L2 = 80;
+    const TARGET_X = 235;
+    const TARGET_Y = 127;
+
+    function toggleGripper() {
+      state.gripperClosed = !state.gripperClosed;
+      document.getElementById("valGrip").textContent = state.gripperClosed ? "Сжат (захват)" : "Разжат";
+      document.getElementById("btnGrabToggle").textContent = state.gripperClosed ? "Разжать схват" : "Сжать схват";
+      updateKinematics();
+    }
+
+    function resetKinematics() {
+      document.getElementById("sliderA1").value = 110;
+      document.getElementById("sliderA2").value = -50;
+      state.gripperClosed = false;
+      document.getElementById("valGrip").textContent = "Разжат";
+      document.getElementById("btnGrabToggle").textContent = "Сжать схват";
+      document.getElementById("m3aFeedback").textContent = "";
+      updateKinematics();
+    }
+
+    function updateKinematics() {
+      const a1 = Number(document.getElementById("sliderA1").value);
+      const a2 = Number(document.getElementById("sliderA2").value);
+
+      document.getElementById("valA1").textContent = `${a1}°`;
+      document.getElementById("valA2").textContent = `${a2}°`;
+
+      const rad1 = (a1 * Math.PI) / 180;
+      const x1 = BASE_X + L1 * Math.cos(rad1);
+      const y1 = BASE_Y - L1 * Math.sin(rad1);
+
+      const g2 = a1 + a2;
+      const rad2 = (g2 * Math.PI) / 180;
+      const x2 = x1 + L2 * Math.cos(rad2);
+      const y2 = y1 - L2 * Math.sin(rad2);
+
+      // Координаты кончика схвата
+      const tipX = x2 + 18 * Math.cos(rad2);
+      const tipY = y2 - 18 * Math.sin(rad2);
+
+      const distToTarget = Math.hypot(tipX - TARGET_X, tipY - TARGET_Y);
+      const inTargetZone = distToTarget <= 18;
+      const collisionTable = tipY >= 204 || y2 >= 204 || y1 >= 204;
+
+      const jawSpread = state.gripperClosed ? 5 : 13;
+      const perpX = Math.sin(rad2);
+      const perpY = Math.cos(rad2);
+
+      const j1x = x2 + 20 * Math.cos(rad2) + jawSpread * perpX;
+      const j1y = y2 - 20 * Math.sin(rad2) + jawSpread * perpY;
+      const j2x = x2 + 20 * Math.cos(rad2) - jawSpread * perpX;
+      const j2y = y2 - 20 * Math.sin(rad2) - jawSpread * perpY;
+
+      const grabbed = inTargetZone && state.gripperClosed && !collisionTable;
+
+      const svg = `
+        <svg viewBox="0 0 340 245" style="max-width:340px;">
+          <!-- Граница рабочей зоны (макс. радиус 170) -->
+          <circle cx="${BASE_X}" cy="${BASE_Y}" r="170" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4" />
+          <text x="275" y="32" font-size="10" font-weight="bold" fill="#64748b">Граница рабочей зоны</text>
+
+          <!-- Рабочий стол -->
+          <rect x="10" y="210" width="320" height="16" rx="4" fill="#334155" />
+
+          <!-- Стеллаж под целевую деталь -->
+          <rect x="216" y="139" width="38" height="71" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+          <text x="235" y="180" font-size="10" font-weight="bold" text-anchor="middle" fill="#475569">Опора</text>
+
+          <!-- Целевая заготовка -->
+          <circle cx="${TARGET_X}" cy="${TARGET_Y}" r="18" fill="${inTargetZone ? '#d1fae5' : '#fef3c7'}" fill-opacity="0.55" stroke="${inTargetZone ? '#059669' : '#f59e0b'}" stroke-width="1.5" stroke-dasharray="3,2" />
+          <rect x="${TARGET_X - 10}" y="${TARGET_Y - 10}" width="20" height="20" rx="4" fill="${grabbed ? '#059669' : '#f59e0b'}" stroke="#78350f" stroke-width="2" />
+
+          <!-- Основание робота -->
+          <rect x="${BASE_X - 28}" y="${BASE_Y - 12}" width="56" height="18" rx="4" fill="#1e3a8a" />
+
+          <!-- Звено 1 (Плечо) -->
+          <line x1="${BASE_X}" y1="${BASE_Y}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#2563eb" stroke-width="15" stroke-linecap="round" />
+          <line x1="${BASE_X}" y1="${BASE_Y}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#dbeafe" stroke-width="5" stroke-linecap="round" />
+
+          <!-- Звено 2 (Предплечье) -->
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0f766e" stroke-width="11" stroke-linecap="round" />
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ccfbf1" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Схват -->
+          <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${j1x.toFixed(1)}" y2="${j1y.toFixed(1)}" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+          <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${j2x.toFixed(1)}" y2="${j2y.toFixed(1)}" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Шарниры -->
+          <circle cx="${BASE_X}" cy="${BASE_Y}" r="9" fill="#f59e0b" stroke="#92400e" stroke-width="2" />
+          <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="8" fill="#f59e0b" stroke="#92400e" stroke-width="2" />
+          <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="6" fill="#0f766e" stroke="#115e59" stroke-width="2" />
+        </svg>
+      `;
+      document.getElementById("kinematicsSvg").innerHTML = svg;
+
+      const relX = Math.round(tipX - BASE_X);
+      const relY = Math.round(BASE_Y - tipY);
+      let statusLine = inTargetZone ? "Схват в зоне захвата! Сожми схват." : "Подведи схват к жёлтой заготовке.";
+      if (collisionTable) statusLine = "⚠ КОЛЛИЗИЯ: обнаружено столкновение со столом!";
+      if (grabbed) statusLine = "✓ УСПЕХ: заготовка надёжно захвачена без коллизий!";
+
+      document.getElementById("kinTelemetry").innerHTML = `
+        <div><strong>Координаты схвата:</strong> X = ${relX} мм, Y = ${relY} мм</div>
+        <div><strong>До цели:</strong> ${Math.round(distToTarget)} мм &nbsp;|&nbsp; <strong>Коллизии:</strong> ${collisionTable ? "ОБНАРУЖЕНА" : "нет"}</div>
+        <div style="margin-top:4px; color:${collisionTable ? '#f87171' : (grabbed ? '#34d399' : '#fbbf24')};">${statusLine}</div>
+      `;
+
+      const fb = document.getElementById("m3aFeedback");
+      if (grabbed) {
+        state.m3aDone = true;
+        fb.style.color = "var(--success)";
+        fb.textContent = "Отлично! Кинематическая миссия выполнена — рабочий орган точно вышел на цель без столкновений.";
+        if (state.m3aDone && state.m3bDone) markStepDone(3);
+      } else if (collisionTable) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "Обнаружена коллизия со столом! Увеличь угол плеча θ₁ или приподними локоть θ₂.";
+      } else if (inTargetZone && !state.gripperClosed) {
+        fb.style.color = "var(--primary-dark)";
+        fb.textContent = "Схват наведён точно на цель! Теперь нажми кнопку «Сжать схват».";
+      } else {
+        fb.textContent = "";
+      }
+    }
+    updateKinematics();
+
+    // --- МОДУЛЬ 3.2: КОНСТРУКТОР ЭТАПОВ 3D-ПРОЕКТИРОВАНИЯ ---
+    const orderSteps = [
+      { id: "c1", label: "Анализ задачи: выбор числа степеней свободы, размеров звеньев и типов приводов" },
+      { id: "c2", label: "Создание параметрических 2D-эскизов деталей с размерами и ограничениями" },
+      { id: "c3", label: "Формирование объёмных 3D-деталей операциями выдавливания, вращения и выреза" },
+      { id: "c4", label: "Объединение деталей в 3D-сборку с наложением сопряжений (соосность, совпадение, зазоры)" },
+      { id: "c5", label: "Проверка кинематики и коллизий сборки, экспорт деталей в формат .STL для 3D-печати" }
+    ];
+    const correctSequence = ["c1", "c2", "c3", "c4", "c5"];
+    let userSequence = [];
+
+    function initOrder() {
+      const pool = document.getElementById("orderPool");
+      pool.innerHTML = "";
+      const shuffled = [...orderSteps].sort(() => Math.random() - 0.5);
+      shuffled.forEach(item => {
+        pool.innerHTML += `<button class="order-chip" id="chip-${item.id}" onclick="pickOrderStep('${item.id}', '${item.label}')">${item.label}</button>`;
+      });
+    }
+
+    function pickOrderStep(id, label) {
+      if (userSequence.length >= 5 || userSequence.includes(id)) return;
+      userSequence.push(id);
+      document.getElementById(`chip-${id}`).style.display = "none";
+      const idx = userSequence.length - 1;
+      const slot = document.getElementById(`slot-${idx}`);
+      slot.classList.add("filled");
+      slot.textContent = `Этап ${idx + 1}: ${label}`;
+    }
+
+    function resetOrder() {
+      userSequence = [];
+      document.querySelectorAll(".order-chip").forEach(el => el.style.display = "inline-block");
+      for (let i = 0; i < 5; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        slot.classList.remove("filled");
+        slot.style.borderColor = "";
+        slot.textContent = `Этап ${i + 1}: ...`;
+      }
+      document.getElementById("m3bFeedback").textContent = "";
+    }
+
+    function checkOrder() {
+      if (userSequence.length < 5) {
+        document.getElementById("m3bFeedback").style.color = "var(--warning)";
+        document.getElementById("m3bFeedback").textContent = "Сначала расставь все 5 этапов проектирования!";
+        return;
+      }
+      let ok = 0;
+      for (let i = 0; i < 5; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        if (userSequence[i] === correctSequence[i]) {
+          slot.style.borderColor = "var(--success)";
+          ok++;
+        } else {
+          slot.style.borderColor = "var(--danger)";
+        }
+      }
+      const fb = document.getElementById("m3bFeedback");
+      if (ok === 5) {
+        state.m3bDone = true;
+        fb.style.color = "var(--success)";
+        fb.textContent = "Превосходно! Инженерный маршрут 3D-проектирования манипулятора выстроен абсолютно точно.";
+        if (state.m3aDone && state.m3bDone) markStepDone(3);
+      } else {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "Есть ошибки (красные рамки). Нажми «Сбросить» и проверь логику: от замысла и эскиза к сборке и экспорту.";
+      }
+    }
+    initOrder();
+
+    // --- МОДУЛЬ 4: ИТОГОВЫЙ ТЕСТ С РАЗБОРОМ ОШИБОК ---
+    const quizData = [
+      {
+        q: "1. Что называют числом степеней свободы (DOF) робота-манипулятора?",
+        options: [
+          "Общую массу всех деталей манипулятора",
+          "Количество независимых движений, которые могут совершать его подвижные узлы",
+          "Скорость печати деталей на 3D-принтере"
+        ],
+        correct: 1,
+        explain: "Степени свободы определяют количество независимых перемещений (поворотов или сдвигов), задающих положение и ориентацию рабочего органа."
+      },
+      {
+        q: "2. Какой технологический узел манипулятора непосредственно взаимодействует с деталью (захватывает, сваривает или окрашивает её)?",
+        options: [
+          "Основание (станина)",
+          "Рабочий орган (схват / энд-эффектор)",
+          "Плечо манипулятора"
+        ],
+        correct: 1,
+        explain: "Рабочий орган (схват, присоска, горелка) устанавливается на конце кинематической цепи и выполняет целевую технологическую операцию."
+      },
+      {
+        q: "3. Какое требование обязательно должно выполняться для плоского 2D-эскиза в САПР перед операцией твердотельного выдавливания?",
+        options: [
+          "Эскиз должен представлять собой замкнутый контур без самопересечений",
+          "Эскиз обязательно должен быть раскрашен в синий цвет",
+          "Эскиз должен состоять только из разомкнутых отрезков"
+        ],
+        correct: 0,
+        explain: "Для создания объёмного твёрдого тела операцией выдавливания необходим замкнутый контур без разрывов и самопересечений."
+      },
+      {
+        q: "4. Какую пару сборочных сопряжений в 3D-САПР нужно наложить, чтобы соединить два звена в подвижный вращательный шарнир?",
+        options: [
+          "Только параллельность граней",
+          "«Соосность» (совмещает оси отверстия и вала) и «Совпадение» (фиксирует торцы вдоль оси)",
+          "Полная фиксация всех деталей без движения"
+        ],
+        correct: 1,
+        explain: "Соосность совмещает ось вращения, а совпадение торцов не даёт звену соскользнуть с вала, оставляя ровно одну вращательную степень свободы."
+      },
+      {
+        q: "5. Зачем при 3D-моделировании подвижных сопрягаемых деталей (вала и отверстия) для последующей 3D-печати закладывают технологический зазор 0,2–0,4 мм?",
+        options: [
+          "Чтобы деталь весила больше",
+          "Чтобы скомпенсировать погрешности печати и усадку пластика, иначе шарнир заклинит при сборке",
+          "Чтобы программа САПР не закрылась"
+        ],
+        correct: 1,
+        explain: "Из-за погрешностей оборудования и температурной усадки детали с нулевым зазором в реальности не войдут друг в друга."
+      },
+      {
+        q: "6. Для чего в программе 3D-проектирования выполняют проверку сборки на коллизии (пересечения)?",
+        options: [
+          "Чтобы заранее выявить столкновения и взаимные проникновения деталей при движении манипулятора",
+          "Чтобы подобрать цвет пластика для корпуса",
+          "Чтобы увеличить количество полигонов в файле"
+        ],
+        correct: 0,
+        explain: "Анализ коллизий позволяет обнаружить и исправить ошибки конструкции на экране компьютера до изготовления деталей в материале."
+      },
+      {
+        q: "7. Почему в силовом звене «плечо» инженеры часто проектируют рёбра жёсткости и сквозные облегчающие вырезы?",
+        options: [
+          "Чтобы снизить массу звена и нагрузку на сервопривод при сохранении высокой прочности на изгиб",
+          "Чтобы деталь было труднее напечатать",
+          "Исключительно для скрытия размеров чертежа"
+        ],
+        correct: 0,
+        explain: "Ферменная конструкция и рёбра жёсткости дают оптимальное соотношение прочности и малого веса, разгружая двигатели."
+      },
+      {
+        q: "8. В какой полигональный формат чаще всего экспортируют готовые детали 3D-модели из САПР для передачи в слайсер 3D-принтера?",
+        options: [".DOCX или .TXT", ".STL или .OBJ", ".MP3 или .WAV"],
+        correct: 1,
+        explain: "Форматы .STL (и .OBJ / .3MF) описывают поверхностную геометрию 3D-модели и являются стандартом для загрузки в слайсеры 3D-печати."
+      }
+    ];
+    const quizAnswers = {};
+
+    function renderQuiz() {
+      const box = document.getElementById("finalQuizContainer");
+      box.innerHTML = "";
+      quizData.forEach((item, qIdx) => {
+        const div = document.createElement("div");
+        div.className = "quiz-q";
+        div.innerHTML = `
+          <div><strong>${item.q}</strong></div>
+          <div id="quiz-opts-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button class="quiz-opt" onclick="selectQuiz(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="quiz-explain" id="quiz-exp-${qIdx}"><strong>Пояснение:</strong> ${item.explain}</div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function selectQuiz(qIdx, oIdx, btn) {
+      quizAnswers[qIdx] = oIdx;
+      const box = document.getElementById(`quiz-opts-${qIdx}`);
+      box.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("selected", "correct", "wrong"));
+      btn.classList.add("selected");
+    }
+
+    function finishLesson() {
+      if (Object.keys(quizAnswers).length < quizData.length) {
+        alert("Ответь на все 8 вопросов теста перед завершением урока!");
+        return;
+      }
+
+      let score = 0;
+      quizData.forEach((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        const box = document.getElementById(`quiz-opts-${qIdx}`);
+        const exp = document.getElementById(`quiz-exp-${qIdx}`);
+        box.querySelectorAll(".quiz-opt").forEach((b, oIdx) => {
+          b.classList.remove("selected", "correct", "wrong");
+          if (oIdx === item.correct) b.classList.add("correct");
+          else if (oIdx === chosen && chosen !== item.correct) b.classList.add("wrong");
+        });
+        if (chosen === item.correct) {
+          score++;
+          exp.style.display = "none";
+        } else {
+          exp.style.display = "block";
+        }
+      });
+
+      const pct = Math.round((score / quizData.length) * 100);
+      let grade = 2;
+      let label = "Нужно повторить тему";
+      if (score >= 7) { grade = 5; label = "Отлично"; }
+      else if (score >= 5) { grade = 4; label = "Хорошо"; }
+      else if (score >= 4) { grade = 3; label = "Удовлетворительно"; }
+
+      markStepDone(4);
+      const mins = Math.max(1, Math.round(state.secondsElapsed / 60));
+      const practiceDone = [state.completedSteps[1], state.completedSteps[2], state.completedSteps[3]].filter(Boolean).length;
+      const code = `TECH9-CADMAN-261126-${score}${grade}`;
+
+      document.getElementById("certStudentName").textContent = state.studentName || "Ученик 9 класса";
+      document.getElementById("certGradeText").textContent = `Оценка: ${grade} (${label})`;
+      document.getElementById("certStats").textContent = `Тест: ${score} из ${quizData.length} (${pct}%) • Время работы: ~${mins} мин.`;
+      document.getElementById("certPracticeSummary").textContent = `Выполнено практических модулей: ${practiceDone} из 3`;
+      document.getElementById("certCode").textContent = `Код проверки: ${code}`;
+      document.getElementById("certificateSection").style.display = "block";
+      document.getElementById("certificateSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetAll() {
+      if (confirm("Сбросить прогресс и пройти урок заново?")) {
+        location.reload();
+      }
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
